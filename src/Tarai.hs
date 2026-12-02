@@ -51,6 +51,7 @@ tarai = \ case
 taraiFix :: Int -> Int -> Int -> Int
 taraiFix = fix taraiF
 
+{-# INLINE taraiF #-}
 taraiF :: (Int -> Int -> Int -> Int)
        -> (Int -> Int -> Int -> Int)
 taraiF f = \ case
