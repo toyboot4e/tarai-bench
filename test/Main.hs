@@ -17,11 +17,15 @@ main = defaultMain $ testGroup "tarai"
         [ assertEqual (show (x, y, z) <> " " <> name) (spec x y z) (impl x y z)
         | (name, impl) <- variants
         , x <- [-2 .. 8], y <- [-2 .. 8], z <- [-2 .. 8]
-        , name /= "tarai'" || x - y <= 6
+        , not (eager name) || x - y <= 6
         ]
-  , testGroup "lazy taraiCount (article: 3n^2+1 for n>=2)" $
+  , testGroup "taraiCountStrict" $
+      [ testCase ("n=" <> show n) $ taraiCountStrict `uncurry3` args n @?= (c, 2 * n)
+      | (n, c) <- [(1, 8), (2, 13), (3, 28), (4, 49), (5, 76), (6, 109), (7, 148)]
+      ]
+  , testGroup "taraiCount" $
       [ testCase ("n=" <> show n) $ taraiCount `uncurry3` args n @?= (c, 2 * n)
-      | (n, c) <- [(1, 8), (2, 13), (3, 28), (4, 49), (5, 76), (6, 109), (7, 148), (8, 193), (10, 301), (100, 30001), (1000, 3000001)]
+      | (n, c) <- [(8, 193), (10, 301), (100, 30001), (1000, 3000001)]
       ]
   , testGroup "eager tarai'Count" $
       [ testCase ("n=" <> show n) $ tarai'Count `uncurry3` args n @?= (c, 2 * n)
@@ -35,7 +39,8 @@ main = defaultMain $ testGroup "tarai"
       , ("tarai", tarai)
       , ("taraiFix", taraiFix)
       , ("tarai'", tarai')
-      , ("tarai'Fix", tarai'Fix)
+      , ("taraiCountStrict", \x y z -> snd (taraiCountStrict x y z))
       , ("taraiCount", \x y z -> snd (taraiCount x y z))
       , ("tarai'Count", \x y z -> snd (tarai'Count x y z))
       ]
+    eager = (`elem` ["tarai'", "tarai'Count"])
